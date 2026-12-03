@@ -1,5 +1,5 @@
 use std::{
-    collections::{HashMap}, io::{self, Read},    
+    collections::{HashMap}, io::{self, Read},
 };
 
 struct Scan {
