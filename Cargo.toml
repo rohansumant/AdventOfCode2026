@@ -1,4 +1,4 @@
 [workspace]
 resolver = "2"
-members = ["prob1"]
+members = ["prob1", "prob2"]
 
