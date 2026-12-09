@@ -25,6 +25,24 @@ impl Scan {
     }
 }
 
+fn dijkstra(src: i32, graph : &HashMap<i32, HashSet<i32>>) -> HashMap<i32, i32> {
+    let mut dist = HashMap::new();
+    let mut dq = VecDeque::new();
+    dq.push_back((src, 0));
+
+    while let Some((u, d)) = dq.pop_front() {
+        if dist.contains_key(&u) {
+            continue;
+        }
+        dist.insert(u, d);
+        // println!("processed {}", u);
+        for &v in graph[&u].iter() {
+            dq.push_back((v, d + 1));
+        }
+    }
+    return dist;
+}
+
 fn main() {
     let mut scan = Scan::new();
     scan.read();
@@ -65,31 +83,19 @@ fn main() {
     //     println!("{} -> {}", i, graph[i].len());
     // }
 
-    let mut dist = HashMap::new();
-    let mut dq = VecDeque::new();
-    dq.push_back((2026, 0));
+    let d1 = dijkstra(1, &graph);
+    let d2 = dijkstra(2, &graph);
+    let d3 = dijkstra(3, &graph);
 
-    while let Some((u, d)) = dq.pop_front() {
-        if dist.contains_key(&u) {
-            continue;
-        }
-        dist.insert(u, d);
-        // println!("processed {}", u);
-        for &v in graph[&u].iter() {
-            dq.push_back((v, d + 1));
-        }
-    }
-
-    println!("{} {} {}", dist[&1], dist[&2], dist[&3]);
     // 31 16 35
 
     let x = 29;
     let y = 59;
 
-    fn ok(x: i32, y: i32) -> bool {
-        ((x-47).abs() + (y-30).abs() == 31) &&
-        ((x-29).abs() + (y-59).abs() == 16) &&
-        ((x-56).abs() + (y-35).abs() == 35)
+    fn ok(v: i32, x: i32, y: i32, d1: &HashMap<i32,i32>, d2: &HashMap<i32,i32>, d3: &HashMap<i32,i32>) -> bool {
+        ((x-47).abs() + (y-30).abs() == d1[&v]) &&
+        ((x-29).abs() + (y-59).abs() == d2[&v]) &&
+        ((x-56).abs() + (y-35).abs() == d3[&v])
     }
 
     // let x = 11;
@@ -101,39 +107,56 @@ fn main() {
     //     (x-12).abs() + (y-20).abs() == 2
     // }
 
-    let radius = 16;
-    for i in -radius..=radius {
-        let nx: i32 = x + i;
-        let ny1: i32 = radius - (x-nx).abs() + y;
-        let ny2: i32 = (x-nx).abs() - radius + y;
-        assert!((nx-x).abs() + (ny1-y).abs() == radius);
-        assert!((nx-x).abs() + (ny2-y).abs() == radius);
-        // println!("{} {} {}", nx, ny1, ny2);
+    // let radius = 16;
+    // for i in -radius..=radius {
+    //     let nx: i32 = x + i;
+    //     let ny1: i32 = radius - (x-nx).abs() + y;
+    //     let ny2: i32 = (x-nx).abs() - radius + y;
+    //     assert!((nx-x).abs() + (ny1-y).abs() == radius);
+    //     assert!((nx-x).abs() + (ny2-y).abs() == radius);
+    //     // println!("{} {} {}", nx, ny1, ny2);
 
-        if ok(nx, ny1) {
-            println!("ans {} {}", nx, ny1);
-        } else if ok(nx, ny2) {
-            println!("ans {} {}", nx, ny2);
+    //     if ok(nx, ny1) {
+    //         println!("ans {} {}", nx, ny1);
+    //     } else if ok(nx, ny2) {
+    //         println!("ans {} {}", nx, ny2);
+    //     }
+    // }
+
+    // for i in graph.keys() {
+    //     println!("{} | {} {} {}", *i, d1[i], d2[i], d3[i]);
+    // }
+
+    println!("{:?}", graph[&1]);
+    let a = vec![438, 850, 1608, 604];
+    for i in a {
+        println!("{} {} {}", d1[&i], d2[&i], d3[&i]);
+    }
+
+    let mut dq = VecDeque::new();
+    let mut coords = HashMap::new();
+    dq.push_back((1,47,30));
+    dq.push_back((2,29,59));
+    dq.push_back((3,56,35));
+    while let Some((u,x,y)) = dq.pop_back() {
+        if coords.contains_key(&u) {
+            continue;
+        }
+        coords.insert(u, (x,y));
+        let dx = vec![0,0,1,-1];
+        let dy = vec![1,-1,0,0];
+        for &v in graph[&u].iter() {
+            for i in 0..4 {
+                let nx = x + dx[i];
+                let ny = y + dy[i];
+                if ok(v, nx, ny, &d1, &d2, &d3) {
+                    dq.push_back((v, nx, ny));   
+                }
+            }
         }
     }
 
-
+    assert!(coords.len() == 1681);
+    println!("{:?}", coords[&2026]);
+    
 }
-
-// ans 29 43 (X)
-// ans 30 44 (X)
-// ans 31 45 (X)
-// ans 32 46 (X)
-// ans 33 47 (X)
-// ans 34 48
-// ans 35 49
-// ans 36 50
-// ans 37 51
-// ans 38 52
-// ans 39 53
-// ans 40 54
-// ans 41 55
-// ans 42 56
-// ans 43 57
-// ans 44 58
-// ans 45 59 (X)
